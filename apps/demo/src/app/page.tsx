@@ -63,7 +63,7 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-4 pt-1">
             <CopyInstallBar />
             <a
-              href="https://github.com/maxmammia/next-webgpu"
+              href="https://github.com/mmassia/next-webgpu"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-700 hover:bg-slate-800"
