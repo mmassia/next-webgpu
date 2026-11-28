@@ -6,7 +6,8 @@ import {
   formatUnsupportedReason,
   type WebGPUFrameStats,
 } from 'next-webgpu';
-import particlesShader from '@/shaders/particles.wgsl';
+import particlesComputeShader from '@/shaders/particles-compute.wgsl';
+import particlesRenderShader from '@/shaders/particles-render.wgsl';
 
 interface ParticleState {
   computePipeline: GPUComputePipeline;
@@ -63,23 +64,27 @@ export function ParticleComputeDemo() {
             </div>
           )}
           onInit={({ device, format }) => {
-            const module = device.createShaderModule({
-              label: 'particles-wgsl',
-              code: particlesShader,
+            const computeModule = device.createShaderModule({
+              label: 'particles-compute-wgsl',
+              code: particlesComputeShader,
+            });
+            const renderModule = device.createShaderModule({
+              label: 'particles-render-wgsl',
+              code: particlesRenderShader,
             });
 
             const computePipeline = device.createComputePipeline({
               label: 'particles-compute',
               layout: 'auto',
-              compute: { module, entryPoint: 'simulate' },
+              compute: { module: computeModule, entryPoint: 'simulate' },
             });
 
             const renderPipeline = device.createRenderPipeline({
               label: 'particles-render',
               layout: 'auto',
-              vertex: { module, entryPoint: 'vs_main' },
+              vertex: { module: renderModule, entryPoint: 'vs_main' },
               fragment: {
-                module,
+                module: renderModule,
                 entryPoint: 'fs_main',
                 targets: [
                   {

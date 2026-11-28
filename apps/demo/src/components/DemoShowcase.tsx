@@ -60,10 +60,23 @@ export function GpuStatus() {
 
 export function DemoShowcase() {
   const [tab, setTab] = useState<DemoTab>('aurora');
+  const [gpuError, setGpuError] = useState<string | null>(null);
 
   return (
-    <WebGPUProvider powerPreference="high-performance" autoRecover>
+    <WebGPUProvider
+      powerPreference="high-performance"
+      autoRecover
+      onUncapturedError={(event) => {
+        console.error('[next-webgpu uncaptured error]', event.error.message);
+        setGpuError(event.error.message);
+      }}
+    >
       <section className="space-y-5">
+        {gpuError ? (
+          <div className="rounded-xl border border-red-500/40 bg-red-950/40 px-4 py-3 font-mono text-xs text-red-200">
+            WebGPU Error: {gpuError}
+          </div>
+        ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex rounded-xl border border-slate-800 bg-slate-900/70 p-1">
             {(
