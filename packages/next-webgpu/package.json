@@ -1,0 +1,91 @@
+{
+  "name": "next-webgpu",
+  "version": "0.1.0",
+  "description": "SSR-safe WebGPU hooks, resilient canvas component, compute helpers, and WGSL loader plugin for Next.js App Router.",
+  "license": "MIT",
+  "keywords": [
+    "nextjs",
+    "webgpu",
+    "react",
+    "wgsl",
+    "gpu",
+    "shaders",
+    "compute-shader",
+    "ssr",
+    "app-router",
+    "vercel"
+  ],
+  "homepage": "https://github.com/maxmammia/next-webgpu#readme",
+  "bugs": {
+    "url": "https://github.com/maxmammia/next-webgpu/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maxmammia/next-webgpu.git",
+    "directory": "packages/next-webgpu"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "import": "./dist/config.js",
+      "require": "./dist/config.cjs"
+    },
+    "./wgsl-loader": {
+      "default": "./wgsl-loader.cjs"
+    },
+    "./wgsl": {
+      "types": "./wgsl.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "wgsl-loader.cjs",
+    "wgsl.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build && npm run test && npm run typecheck"
+  },
+  "peerDependencies": {
+    "next": ">=14.0.0",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@webgpu/types": "^0.1.64"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.2.0",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "jsdom": "^26.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}
