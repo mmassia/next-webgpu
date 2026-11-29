@@ -1,11 +1,13 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { RotateCcw } from 'lucide-react';
 import {
   WebGPUCanvas,
   formatUnsupportedReason,
   type WebGPUFrameStats,
 } from 'next-webgpu';
+import { Button } from '@/components/ui/button';
 import particlesComputeShader from '@/shaders/particles-compute.wgsl';
 import particlesRenderShader from '@/shaders/particles-render.wgsl';
 
@@ -27,8 +29,8 @@ export function ParticleComputeDemo() {
   const pointerRef = useRef({ x: 0, y: 0, force: 1.0 });
 
   return (
-    <div className="space-y-4">
-      <div className="relative h-[420px] w-full overflow-hidden rounded-2xl border border-slate-800 bg-[#04060c] shadow-2xl">
+    <div className="overflow-hidden rounded-lg border border-border bg-black">
+      <div className="relative h-[430px] w-full bg-black">
         <WebGPUCanvas<ParticleState>
           key={count}
           onStats={setStats}
@@ -51,16 +53,13 @@ export function ParticleComputeDemo() {
           }}
           fallback={({ reason, error, retry }) => (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-              <p className="max-w-md text-sm text-slate-300">
+              <p className="max-w-md text-sm text-muted-foreground">
                 {error?.message || formatUnsupportedReason(reason)}
               </p>
-              <button
-                type="button"
-                onClick={retry}
-                className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-700"
-              >
-                Retry WebGPU
-              </button>
+              <Button variant="outline" size="sm" onClick={retry}>
+                <RotateCcw className="size-3.5" />
+                Retry
+              </Button>
             </div>
           )}
           onInit={({ device, format }) => {
@@ -170,19 +169,17 @@ export function ParticleComputeDemo() {
 
             const encoder = device.createCommandEncoder();
 
-            // 1. Compute simulation pass
             const computePass = encoder.beginComputePass();
             computePass.setPipeline(state.computePipeline);
             computePass.setBindGroup(0, state.computeBindGroup);
             computePass.dispatchWorkgroups(Math.ceil(state.count / 64));
             computePass.end();
 
-            // 2. Instanced render pass
             const renderPass = encoder.beginRenderPass({
               colorAttachments: [
                 {
                   view: context.getCurrentTexture().createView(),
-                  clearValue: { r: 0.015, g: 0.022, b: 0.048, a: 1 },
+                  clearValue: { r: 0, g: 0, b: 0, a: 1 },
                   loadOp: 'clear',
                   storeOp: 'store',
                 },
@@ -201,34 +198,34 @@ export function ParticleComputeDemo() {
           }}
         />
 
-        <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-lg border border-white/10 bg-slate-950/80 px-2.5 py-1 font-mono text-fuchsia-300 backdrop-blur">
-            {count.toLocaleString()} GPU Particles · {stats ? `${stats.fps} FPS` : 'Compute Shader'}
+        <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5 font-mono text-[11px] tabular-nums">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-black/75 px-2.5 py-1 text-foreground backdrop-blur-md">
+            <span className="size-1.5 rounded-full bg-emerald-400" />
+            {count.toLocaleString()} particles · {stats ? `${stats.fps} fps` : 'compute'}
           </span>
-          <span className="rounded-lg border border-white/10 bg-slate-950/80 px-2.5 py-1 text-slate-300 backdrop-blur">
+          <span className="rounded-md border border-white/10 bg-black/75 px-2.5 py-1 text-muted-foreground backdrop-blur-md">
             Move to attract · Hold click to repel
           </span>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/60 p-4 text-xs">
-        <span className="text-slate-400">
-          Simulated 100% on the GPU via <code className="text-slate-200">@compute @workgroup_size(64)</code>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-4 py-3 text-xs">
+        <span className="text-muted-foreground">
+          Simulated on GPU via{' '}
+          <code className="font-mono text-foreground">@compute @workgroup_size(64)</code>
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
           {COUNTS.map((n) => (
-            <button
+            <Button
               key={n}
               type="button"
+              size="sm"
+              variant={count === n ? 'default' : 'ghost'}
               onClick={() => setCount(n)}
-              className={`rounded-lg px-3 py-1.5 font-mono transition ${
-                count === n
-                  ? 'bg-fuchsia-500/20 text-fuchsia-200 ring-1 ring-fuchsia-400/40'
-                  : 'bg-slate-800 text-slate-400 hover:text-slate-200'
-              }`}
+              className="h-7 px-2.5 font-mono text-xs"
             >
               {(n / 1024).toFixed(0)}k
-            </button>
+            </Button>
           ))}
         </div>
       </div>

@@ -1,6 +1,10 @@
 'use client';
 
+import { RotateCcw } from 'lucide-react';
 import { useWebGPU, formatUnsupportedReason } from 'next-webgpu';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 function formatBytes(bytes: number | undefined): string {
   if (!bytes) return '—';
@@ -15,109 +19,93 @@ export function CapabilitiesCard() {
 
   if (gpu.status === 'idle' || gpu.status === 'initializing') {
     return (
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 text-center text-sm text-slate-400">
-        Probing GPU adapter and capabilities…
-      </div>
+      <Card>
+        <CardContent className="py-12 text-center font-mono text-xs text-muted-foreground">
+          Probing GPU adapter and limits…
+        </CardContent>
+      </Card>
     );
   }
 
   if (!gpu.isReady || !gpu.capabilities?.supported) {
     return (
-      <div className="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-6">
-        <div className="flex items-center justify-between gap-4">
+      <Card>
+        <CardHeader className="flex-row items-center justify-between space-y-0">
           <div>
-            <h3 className="text-base font-semibold text-amber-200">
-              WebGPU Not Available in This Browser
-            </h3>
-            <p className="mt-1 text-sm text-slate-300">
+            <CardTitle className="text-sm">WebGPU Unavailable</CardTitle>
+            <p className="mt-1 text-xs text-muted-foreground">
               {gpu.error?.message || formatUnsupportedReason(gpu.unsupportedReason)}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void gpu.reinitialize()}
-            className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/20"
-          >
+          <Button variant="outline" size="sm" onClick={() => void gpu.reinitialize()}>
+            <RotateCcw className="size-3.5" />
             Re-check
-          </button>
-        </div>
-      </div>
+          </Button>
+        </CardHeader>
+      </Card>
     );
   }
 
   const { adapterInfo, limits, features, preferredFormat } = gpu.capabilities;
 
+  const metrics = [
+    { label: 'Max Buffer Size', value: formatBytes(limits?.maxBufferSize) },
+    { label: 'Max Storage Binding', value: formatBytes(limits?.maxStorageBufferBindingSize) },
+    {
+      label: 'Max 2D Texture',
+      value: limits?.maxTextureDimension2D ? `${limits.maxTextureDimension2D.toLocaleString()} px` : '—',
+    },
+    {
+      label: 'Workgroup Invocations',
+      value: limits?.maxComputeInvocationsPerWorkgroup?.toLocaleString() ?? '—',
+    },
+  ];
+
   return (
-    <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/50 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+    <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.8)]" />
-            <h3 className="text-base font-semibold text-white">
-              {adapterInfo?.description || adapterInfo?.device || 'WebGPU Ready'}
+            <span className="size-2 rounded-full bg-emerald-400" />
+            <h3 className="text-sm font-medium text-foreground">
+              {adapterInfo?.description || adapterInfo?.device || 'WebGPU Adapter'}
             </h3>
           </div>
-          <p className="mt-1 font-mono text-xs text-slate-400">
+          <p className="mt-1 font-mono text-xs text-muted-foreground">
             vendor: {adapterInfo?.vendor} · arch: {adapterInfo?.architecture} · format:{' '}
             {preferredFormat}
           </p>
         </div>
-        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-300">
+        <Badge variant="secondary" className="font-mono text-[11px]">
           status: {gpu.status}
-        </span>
+        </Badge>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <div className="text-[11px] uppercase tracking-wider text-slate-500">
-            Max Buffer Size
+      <div className="grid grid-cols-2 gap-px bg-border sm:grid-cols-4">
+        {metrics.map((m) => (
+          <div key={m.label} className="bg-black p-4">
+            <div className="text-[11px] text-muted-foreground">{m.label}</div>
+            <div className="mt-1.5 font-mono text-sm font-medium tabular-nums text-foreground">
+              {m.value}
+            </div>
           </div>
-          <div className="mt-1 font-mono text-sm font-semibold text-cyan-300">
-            {formatBytes(limits?.maxBufferSize)}
-          </div>
-        </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <div className="text-[11px] uppercase tracking-wider text-slate-500">
-            Max Storage Binding
-          </div>
-          <div className="mt-1 font-mono text-sm font-semibold text-cyan-300">
-            {formatBytes(limits?.maxStorageBufferBindingSize)}
-          </div>
-        </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <div className="text-[11px] uppercase tracking-wider text-slate-500">
-            Max 2D Texture
-          </div>
-          <div className="mt-1 font-mono text-sm font-semibold text-cyan-300">
-            {limits?.maxTextureDimension2D?.toLocaleString() ?? '—'} px
-          </div>
-        </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
-          <div className="text-[11px] uppercase tracking-wider text-slate-500">
-            Workgroup Invocations
-          </div>
-          <div className="mt-1 font-mono text-sm font-semibold text-cyan-300">
-            {limits?.maxComputeInvocationsPerWorkgroup ?? '—'}
-          </div>
-        </div>
+        ))}
       </div>
 
-      <div>
-        <div className="mb-2 text-xs font-medium text-slate-400">
-          Supported Adapter Features ({features.length})
+      <div className="border-t border-border p-5">
+        <div className="mb-3 flex items-center justify-between text-xs text-muted-foreground">
+          <span>Supported Adapter Features</span>
+          <span className="font-mono tabular-nums">{features.length}</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {features.length > 0 ? (
             features.map((feat) => (
-              <span
-                key={feat}
-                className="rounded-md border border-slate-800 bg-slate-950 px-2 py-0.5 font-mono text-[11px] text-slate-300"
-              >
+              <Badge key={feat} variant="outline" className="rounded-md font-mono text-[11px]">
                 {feat}
-              </span>
+              </Badge>
             ))
           ) : (
-            <span className="text-xs text-slate-500">Core WebGPU feature set</span>
+            <span className="text-xs text-muted-foreground">Core WebGPU feature set</span>
           )}
         </div>
       </div>

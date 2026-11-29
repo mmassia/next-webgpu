@@ -1,11 +1,14 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { Pause, Play, RotateCcw } from 'lucide-react';
 import {
   WebGPUCanvas,
   formatUnsupportedReason,
   type WebGPUFrameStats,
 } from 'next-webgpu';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
 import auroraShader from '@/shaders/aurora.wgsl';
 
 interface AuroraPipelineState {
@@ -15,9 +18,9 @@ interface AuroraPipelineState {
 }
 
 const PALETTES = [
-  { id: 0, label: 'Cyber Cyan' },
-  { id: 1, label: 'Solar Magenta' },
-  { id: 2, label: 'Emerald Pulse' },
+  { id: 0, label: 'Obsidian' },
+  { id: 1, label: 'Spectrum' },
+  { id: 2, label: 'Emerald' },
 ];
 
 export function AuroraDemo() {
@@ -32,8 +35,8 @@ export function AuroraDemo() {
   controlsRef.current = { speed, palette };
 
   return (
-    <div className="space-y-4">
-      <div className="relative h-[420px] w-full overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl">
+    <div className="overflow-hidden rounded-lg border border-border bg-black">
+      <div className="relative h-[430px] w-full bg-black">
         <WebGPUCanvas<AuroraPipelineState>
           paused={paused}
           maxDpr={maxDpr}
@@ -47,25 +50,22 @@ export function AuroraDemo() {
             };
           }}
           loading={
-            <div className="rounded-lg bg-slate-900/90 px-4 py-2 text-xs text-slate-300">
-              Initializing WebGPU pipeline…
-            </div>
+            <span className="rounded-md border border-border bg-black/90 px-3 py-1.5 font-mono text-xs text-muted-foreground">
+              Initializing WebGPU…
+            </span>
           }
           fallback={({ reason, error, retry }) => (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-              <div className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300">
-                Graceful Fallback Active
-              </div>
-              <p className="max-w-md text-sm text-slate-300">
+              <span className="rounded-full border border-border bg-secondary px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                Fallback Mode
+              </span>
+              <p className="max-w-md text-sm text-muted-foreground">
                 {error?.message || formatUnsupportedReason(reason)}
               </p>
-              <button
-                type="button"
-                onClick={retry}
-                className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
-              >
-                Retry WebGPU
-              </button>
+              <Button variant="outline" size="sm" onClick={retry}>
+                <RotateCcw className="size-3.5" />
+                Retry
+              </Button>
             </div>
           )}
           onInit={({ device, format }) => {
@@ -108,7 +108,7 @@ export function AuroraDemo() {
               time,
               controlsRef.current.speed,
               controlsRef.current.palette,
-              1.15,
+              1.1,
             ]);
             device.queue.writeBuffer(state.uniformBuffer, 0, uniforms);
 
@@ -117,7 +117,7 @@ export function AuroraDemo() {
               colorAttachments: [
                 {
                   view: context.getCurrentTexture().createView(),
-                  clearValue: { r: 0.02, g: 0.03, b: 0.06, a: 1 },
+                  clearValue: { r: 0, g: 0, b: 0, a: 1 },
                   loadOp: 'clear',
                   storeOp: 'store',
                 },
@@ -134,67 +134,73 @@ export function AuroraDemo() {
           }}
         />
 
-        {/* Floating telemetry pill */}
-        <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-lg border border-white/10 bg-slate-950/75 px-2.5 py-1 font-mono text-cyan-300 backdrop-blur">
-            {stats ? `${stats.fps} FPS · ${stats.frameTimeMs}ms` : 'Move cursor over canvas'}
+        {/* Minimal telemetry overlay */}
+        <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 font-mono text-[11px] tabular-nums">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-black/75 px-2.5 py-1 text-foreground backdrop-blur-md">
+            <span className="size-1.5 rounded-full bg-emerald-400" />
+            {stats ? `${stats.fps} fps · ${stats.frameTimeMs}ms` : 'Move cursor'}
           </span>
           {stats ? (
-            <span className="rounded-lg border border-white/10 bg-slate-950/75 px-2.5 py-1 font-mono text-slate-300 backdrop-blur">
-              {stats.width}×{stats.height} ({stats.dpr}x DPR)
+            <span className="rounded-md border border-white/10 bg-black/75 px-2.5 py-1 text-muted-foreground backdrop-blur-md">
+              {stats.width}×{stats.height} · {stats.dpr}x
             </span>
           ) : null}
         </div>
       </div>
 
-      {/* Interactive Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800/80 bg-slate-900/60 p-4">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Hairline-separated monochrome toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border bg-card px-4 py-3">
+        <div className="flex items-center gap-1">
           {PALETTES.map((p) => (
-            <button
+            <Button
               key={p.id}
               type="button"
+              size="sm"
+              variant={palette === p.id ? 'default' : 'ghost'}
               onClick={() => setPalette(p.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                palette === p.id
-                  ? 'bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-400/40'
-                  : 'bg-slate-800/80 text-slate-400 hover:text-slate-200'
-              }`}
+              className="h-7 px-2.5 text-xs"
             >
               {p.label}
-            </button>
+            </Button>
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-xs text-slate-300">
-          <label className="flex items-center gap-2">
-            <span>Speed {speed.toFixed(1)}x</span>
-            <input
-              type="range"
+        <div className="flex flex-wrap items-center gap-4 text-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+              Speed {speed.toFixed(1)}×
+            </span>
+            <Slider
               min={0.2}
               max={2.5}
               step={0.1}
-              value={speed}
-              onChange={(e) => setSpeed(Number(e.target.value))}
-              className="w-24 accent-cyan-400"
+              value={[speed]}
+              onValueChange={([v]) => setSpeed(v)}
+              className="w-24"
+              aria-label="Animation speed"
             />
-          </label>
+          </div>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => setMaxDpr((d) => (d === 2 ? 1 : 2))}
-            className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-mono text-xs text-slate-200 hover:bg-slate-700"
+            className="h-7 px-2.5 font-mono text-[11px]"
           >
-            maxDpr: {maxDpr}
-          </button>
+            DPR {maxDpr}x
+          </Button>
 
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={() => setPaused((p) => !p)}
-            className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 font-medium text-slate-200 hover:bg-slate-700"
+            className="h-7 px-2.5 text-xs"
           >
+            {paused ? <Play className="size-3" /> : <Pause className="size-3" />}
             {paused ? 'Resume' : 'Pause'}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

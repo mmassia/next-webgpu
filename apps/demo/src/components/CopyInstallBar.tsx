@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { Check, Copy, Terminal } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const COMMANDS = {
-  npm: 'npm install next-webgpu',
+  npm: 'npm i next-webgpu',
   pnpm: 'pnpm add next-webgpu',
   yarn: 'yarn add next-webgpu',
 } as const;
@@ -22,36 +24,40 @@ export function CopyInstallBar() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard may be unavailable in restricted contexts.
+      // Clipboard may be restricted in non-HTTPS contexts.
     }
   };
 
   return (
-    <div className="inline-flex flex-col gap-2 sm:flex-row sm:items-center">
-      <div className="inline-flex items-center rounded-xl border border-slate-800 bg-slate-900/80 p-1 shadow-lg backdrop-blur">
+    <div className="inline-flex h-10 items-center rounded-md border border-border bg-card pl-2.5 pr-1 text-sm">
+      <Terminal className="mr-2 size-3.5 text-muted-foreground" />
+      <div className="mr-2 flex items-center gap-0.5 border-r border-border pr-2">
         {(Object.keys(COMMANDS) as Manager[]).map((key) => (
           <button
             key={key}
             type="button"
             onClick={() => setManager(key)}
-            className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+            className={`cursor-pointer rounded px-1.5 py-0.5 font-mono text-[11px] transition-colors ${
               manager === key
-                ? 'bg-slate-800 text-cyan-300'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-secondary text-foreground'
+                : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             {key}
           </button>
         ))}
-        <code className="px-3 font-mono text-sm text-slate-200">{command}</code>
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="rounded-lg bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-300 transition hover:bg-cyan-500/25"
-        >
-          {copied ? 'Copied!' : 'Copy'}
-        </button>
       </div>
+      <code className="select-all pr-2 font-mono text-xs text-foreground">{command}</code>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        onClick={handleCopy}
+        aria-label="Copy install command"
+        className="h-7 w-7 text-muted-foreground hover:text-foreground"
+      >
+        {copied ? <Check className="size-3.5 text-foreground" /> : <Copy className="size-3.5" />}
+      </Button>
     </div>
   );
 }

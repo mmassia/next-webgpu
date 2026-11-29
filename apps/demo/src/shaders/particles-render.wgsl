@@ -40,16 +40,17 @@ fn vs_main(
   );
 
   let corner = quad[vid];
-  let speed = clamp(length(p.vel) * 1.2, 0.0, 1.0);
-  let size = 0.0075 + speed * 0.0055;
+  let speed = clamp(length(p.vel) * 1.15, 0.0, 1.0);
+  let size = 0.006 + speed * 0.0045;
   let offset = vec2<f32>(corner.x * size / max(params.aspect, 0.5), corner.y * size);
 
   var out: VertexOutput;
   out.position = vec4<f32>(p.pos + offset, 0.0, 1.0);
   out.quadUv = corner;
+  // Monochrome silver-white drifting into crisp cool ice-blue at high velocity
   out.color = mix(
-    vec3<f32>(0.18, 0.72, 1.0),
-    vec3<f32>(1.0, 0.38, 0.78),
+    vec3<f32>(0.55, 0.58, 0.66),
+    vec3<f32>(0.92, 0.96, 1.0),
     speed
   );
   return out;
@@ -61,6 +62,6 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
   if (d > 1.0) {
     discard;
   }
-  let alpha = (1.0 - d) * 0.65;
+  let alpha = (1.0 - d) * 0.52;
   return vec4<f32>(in.color * alpha, alpha);
 }
