@@ -2,8 +2,10 @@
 
 **SSR-safe WebGPU hooks, resilient canvas component, compute shader helpers, and `.wgsl` loader plugin for Next.js App Router.**
 
+**[Live Demo → next-webgpu.vercel.app](https://next-webgpu.vercel.app)**
+
 [![npm version](https://img.shields.io/npm/v/next-webgpu.svg)](https://www.npmjs.com/package/next-webgpu)
-[![License: MIT](https://img.shields.io/badge/License-MIT-cyan.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](./LICENSE)
 
 ---
 

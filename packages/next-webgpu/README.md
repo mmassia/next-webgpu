@@ -2,7 +2,7 @@
 
 **SSR-safe WebGPU hooks, resilient canvas component, compute shader helpers, and `.wgsl` loader plugin for Next.js App Router.**
 
-See the full documentation and live interactive demos at the [GitHub repository](https://github.com/mmassia/next-webgpu).
+See the [live interactive demo](https://next-webgpu.vercel.app) and full documentation at the [GitHub repository](https://github.com/mmassia/next-webgpu).
 
 ## Install
 
